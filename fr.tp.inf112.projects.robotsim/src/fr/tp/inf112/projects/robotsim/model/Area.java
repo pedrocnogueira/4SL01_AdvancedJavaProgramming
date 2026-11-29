@@ -12,6 +12,10 @@ public class Area extends Component {
 	
 	private Machine machine;
 	
+	protected Area() {
+		super(null, null, null);
+	}
+
 	public Area(final Room room,
 				final RectangularShape shape,
 				final String name) {

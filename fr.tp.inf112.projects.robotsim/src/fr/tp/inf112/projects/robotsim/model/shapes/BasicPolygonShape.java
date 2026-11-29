@@ -3,6 +3,8 @@ package fr.tp.inf112.projects.robotsim.model.shapes;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import fr.tp.inf112.projects.canvas.model.Point;
 import fr.tp.inf112.projects.canvas.model.PolygonShape;
 
@@ -45,10 +47,11 @@ public class BasicPolygonShape extends PositionedShape implements PolygonShape {
 	}
 	
 	@Override
+	@JsonIgnore
 	public int getWidth() {
 		int minCoordinate = Integer.MAX_VALUE;
 		int maxCoordinate = 0;
-		
+
 		for (final Point point : getPoints()) {
 			final int coordinate = point.getxCoordinate();
 
@@ -60,10 +63,11 @@ public class BasicPolygonShape extends PositionedShape implements PolygonShape {
 	}
 
 	@Override
+	@JsonIgnore
 	public int getHeight() {
 		int minCoordinate = Integer.MAX_VALUE;
 		int maxCoordinate = 0;
-		
+
 		for (final Point point : getPoints()) {
 			final int coordinate = point.getyCoordinate();
 

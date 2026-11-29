@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 import fr.tp.inf112.projects.canvas.controller.Observable;
 import fr.tp.inf112.projects.canvas.controller.Observer;
 import fr.tp.inf112.projects.canvas.model.Canvas;
@@ -18,7 +21,8 @@ public class Factory extends Component implements Canvas, Observable {
 	
 	private static final ComponentStyle DEFAULT = new ComponentStyle(5.0f);
 
-    private final List<Component> components;
+    @JsonManagedReference
+    private List<Component> components;
 
 	private transient List<Observer> observers;
 
@@ -37,7 +41,15 @@ public class Factory extends Component implements Canvas, Observable {
 		observers = null;
 		simulationStarted = false;
 	}
-	
+
+	/**
+	 * Empty constructor required by Jackson: it instantiates the object with this
+	 * constructor and then fills the fields from the parsed JSON.
+	 */
+	protected Factory() {
+		this(0, 0, null, 0);
+	}
+
 	protected List<Observer> getObservers() {
 		if (observers == null) {
 			observers = new ArrayList<>();
@@ -88,6 +100,7 @@ public class Factory extends Component implements Canvas, Observable {
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@Override
+	@JsonIgnore
 	public Collection<Figure> getFigures() {
 		return (Collection) components;
 	}
