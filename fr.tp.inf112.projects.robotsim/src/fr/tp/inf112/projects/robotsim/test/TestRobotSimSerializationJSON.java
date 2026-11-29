@@ -1,29 +1,23 @@
 package fr.tp.inf112.projects.robotsim.test;
 
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
-import com.fasterxml.jackson.databind.jsontype.PolymorphicTypeValidator;
 
 import fr.tp.inf112.projects.canvas.model.impl.BasicPoint;
 import fr.tp.inf112.projects.robotsim.model.Area;
 import fr.tp.inf112.projects.robotsim.model.Battery;
 import fr.tp.inf112.projects.robotsim.model.ChargingStation;
-import fr.tp.inf112.projects.robotsim.model.Component;
 import fr.tp.inf112.projects.robotsim.model.Conveyor;
 import fr.tp.inf112.projects.robotsim.model.Door;
 import fr.tp.inf112.projects.robotsim.model.Factory;
 import fr.tp.inf112.projects.robotsim.model.Machine;
 import fr.tp.inf112.projects.robotsim.model.Robot;
+import fr.tp.inf112.projects.robotsim.model.RobotSimObjectMapper;
 import fr.tp.inf112.projects.robotsim.model.Room;
 import fr.tp.inf112.projects.robotsim.model.path.CustomDijkstraFactoryPathFinder;
 import fr.tp.inf112.projects.robotsim.model.path.FactoryPathFinder;
 import fr.tp.inf112.projects.robotsim.model.path.JGraphTDijkstraFactoryPathFinder;
 import fr.tp.inf112.projects.robotsim.model.shapes.BasicPolygonShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.CircularShape;
-import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.RectangularShape;
 
 /**
@@ -34,23 +28,12 @@ import fr.tp.inf112.projects.robotsim.model.shapes.RectangularShape;
 public class TestRobotSimSerializationJSON {
 
     /**
-     * An {@link ObjectMapper} configured for the factory model: default typing is
-     * activated (so the concrete subtype of each {@code Component} / shape is
-     * recorded), restricted to the model packages by a {@link PolymorphicTypeValidator}.
+     * The {@link ObjectMapper} configured for the factory model. Delegates to
+     * {@link RobotSimObjectMapper#create()}, the single source of truth shared with
+     * the remote controller and mirrored by the simulation microservice.
      */
     public static ObjectMapper objectMapper() {
-        final PolymorphicTypeValidator typeValidator = BasicPolymorphicTypeValidator.builder()
-                .allowIfSubType(PositionedShape.class.getPackageName())
-                .allowIfSubType(Component.class.getPackageName())
-                .allowIfSubType(BasicPoint.class.getPackageName())
-                .allowIfSubType(ArrayList.class.getName())
-                .allowIfSubType(LinkedHashSet.class.getName())
-                .build();
-
-        final ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.activateDefaultTyping(typeValidator, ObjectMapper.DefaultTyping.NON_FINAL);
-
-        return objectMapper;
+        return RobotSimObjectMapper.create();
     }
 
     /**
