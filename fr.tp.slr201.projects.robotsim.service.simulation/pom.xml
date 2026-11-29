@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.4</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>fr.tp.slr201</groupId>
+    <artifactId>robotsim-simulation-service</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <name>robotsim-simulation-service</name>
+    <description>Spring Boot microservice that runs the robotic factory simulation</description>
+
+    <properties>
+        <java.version>17</java.version>
+        <!-- The sibling plain-Java simulator project, vendored jars referenced by relative path. -->
+        <robotsim.dir>${project.basedir}/../fr.tp.inf112.projects.robotsim</robotsim.dir>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- The robotic factory simulator (model + remote persistence client) and its libraries,
+             referenced as system-scope jars so no mvn install step is needed. -->
+        <dependency>
+            <groupId>fr.tp.inf112.projects</groupId>
+            <artifactId>robotsim</artifactId>
+            <version>0.0.1</version>
+            <scope>system</scope>
+            <systemPath>${project.basedir}/lib/robotsim.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>fr.tp.inf112.projects.canvas</groupId>
+            <artifactId>canvas-viewer</artifactId>
+            <version>1.0</version>
+            <scope>system</scope>
+            <systemPath>${robotsim.dir}/libs/canvas-viewer.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>fr.tp.inf112.projects</groupId>
+            <artifactId>graph</artifactId>
+            <version>1.0</version>
+            <scope>system</scope>
+            <systemPath>${robotsim.dir}/libs/graph.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>org.jgrapht</groupId>
+            <artifactId>jgrapht-core</artifactId>
+            <version>1.5.2</version>
+            <scope>system</scope>
+            <systemPath>${robotsim.dir}/libs/jgrapht/lib/jgrapht-core-1.5.2.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>org.jheaps</groupId>
+            <artifactId>jheaps</artifactId>
+            <version>0.14</version>
+            <scope>system</scope>
+            <systemPath>${robotsim.dir}/libs/jgrapht/lib/jheaps-0.14.jar</systemPath>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Include system-scope jars when running via spring-boot:run. -->
+                    <includeSystemScope>true</includeSystemScope>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
