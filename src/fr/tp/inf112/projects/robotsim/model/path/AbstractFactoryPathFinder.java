@@ -31,7 +31,7 @@ public abstract class AbstractFactoryPathFinder<Graph, Vertex> implements Factor
 		graph = null;
 	}
 
-	private final Logger LOGGER = Logger.getLogger(AbstractFactoryPathFinder.class.getName());
+	private static final Logger LOGGER = Logger.getLogger(AbstractFactoryPathFinder.class.getName());
 
 	public Factory getFactoryModel() {
 		return factoryModel;

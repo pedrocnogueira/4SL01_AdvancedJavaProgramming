@@ -33,7 +33,7 @@ public abstract class Component implements Figure, Serializable, Runnable {
 		}
 	}
 
-	private final Logger LOGGER = Logger.getLogger(Component.class.getName());
+	private static final Logger LOGGER = Logger.getLogger(Component.class.getName());
 	
 	public String getId() {
 		return id;
