@@ -1,15 +1,13 @@
-# Compiled output
-/bin/
-
 # macOS
 .DS_Store
 
-# Vendored jgrapht: keep only the dependency jars under lib/,
-# drop the bundled source tree, javadoc and license folders.
-libs/jgrapht/*
-!libs/jgrapht/lib/
+# Eclipse workspace metadata
+.metadata/
 
-# IntelliJ IDEA (Eclipse project files stay the source of truth)
+# Course materials and internal progress tracker (not part of the deliverable)
+instructions/
+
+# IDE / build output
 .idea/
 *.iml
 /out/
