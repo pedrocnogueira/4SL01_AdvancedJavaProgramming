@@ -91,7 +91,9 @@ public abstract class Component implements Figure, Serializable, Runnable {
 				Thread.sleep(50);
 			} catch (InterruptedException e) {
 				Thread.currentThread().interrupt();          // restore the interrupt flag
-				LOGGER.log(Level.WARNING, "Simulation thread interrupted while sleeping", e);			}
+				LOGGER.log(Level.WARNING, "Simulation thread interrupted, stopping " + getName(), e);
+				return;
+			}
 			
 		}
 	}
