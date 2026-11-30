@@ -24,7 +24,15 @@ public class Factory extends Component implements Canvas, Observable {
     @JsonManagedReference
     private List<Component> components;
 
-	private transient List<Observer> observers;
+	/**
+	 * Strategy used to notify observers of model changes. Not serialized: it is
+	 * infrastructure (and a Kafka notifier holds non-serializable resources). It
+	 * defaults to a local in-process notifier (see {@link #getNotifier()}); the
+	 * simulation microservice overrides it with a Kafka notifier via
+	 * {@link #setNotifier(FactoryModelChangedNotifier)}.
+	 */
+	@JsonIgnore
+	private transient FactoryModelChangedNotifier notifier;
 
 	private transient boolean simulationStarted;
 	
@@ -38,7 +46,7 @@ public class Factory extends Component implements Canvas, Observable {
 		
 		this.pathResolution = pathResolution;
 		components = new ArrayList<>();
-		observers = null;
+		notifier = null;
 		simulationStarted = false;
 	}
 
@@ -50,28 +58,38 @@ public class Factory extends Component implements Canvas, Observable {
 		this(0, 0, null, 0);
 	}
 
-	protected List<Observer> getObservers() {
-		if (observers == null) {
-			observers = new ArrayList<>();
+	/**
+	 * The notifier used to reach the observers. Defaults to an in-process
+	 * {@link LocalFactoryModelChangedNotifier} - created lazily so a model freshly
+	 * deserialized (where {@code notifier} is transient and thus null) still
+	 * notifies locally, unless a notifier is installed with
+	 * {@link #setNotifier(FactoryModelChangedNotifier)}.
+	 */
+	protected FactoryModelChangedNotifier getNotifier() {
+		if (notifier == null) {
+			notifier = new LocalFactoryModelChangedNotifier();
 		}
-		
-		return observers;
+
+		return notifier;
+	}
+
+	/** Installs the notifier strategy (e.g. a Kafka notifier in the microservice). */
+	public void setNotifier(final FactoryModelChangedNotifier notifier) {
+		this.notifier = notifier;
 	}
 
 	@Override
 	public boolean addObserver(Observer observer) {
-		return getObservers().add(observer);
+		return getNotifier().addObserver(observer);
 	}
 
 	@Override
 	public boolean removeObserver(Observer observer) {
-		return getObservers().remove(observer);
+		return getNotifier().removeObserver(observer);
 	}
-	
-	protected void notifyObservers() {
-		for (final Observer observer : getObservers()) {
-			observer.modelChanged();
-		}
+
+	public void notifyObservers() {
+		getNotifier().notifyObservers();
 	}
 	
 	public boolean addComponent(final Component component) {
