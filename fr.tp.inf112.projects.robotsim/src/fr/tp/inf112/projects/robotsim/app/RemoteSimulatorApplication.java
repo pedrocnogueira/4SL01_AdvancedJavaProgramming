@@ -11,13 +11,13 @@ import fr.tp.inf112.projects.robotsim.model.RemoteFactoryPersistenceManager;
 import fr.tp.inf112.projects.robotsim.model.RemoteFileCanvasChooser;
 
 /**
- * Entry point for the <em>distributed</em> set-up: the viewer opens a factory
- * from the persistence server and drives its simulation on the remote
- * simulation microservice through a {@link RemoteSimulatorController}.
- * <p>
+ * Entry point for the distributed set-up: the viewer opens a factory from the
+ * persistence server and drives its simulation on the remote simulation
+ * microservice through a {@link RemoteSimulatorController}.
+ *
  * Run the persistence server and the simulation microservice first, then start
- * this viewer, open a factory (File &rarr; Open lists the models on the server)
- * and press Play - the simulation runs on the service and the viewer refreshes
+ * this viewer, open a factory (File > Open lists the models on the server)
+ * and press Play. The simulation runs on the service and the viewer refreshes
  * from it. The service URL can be overridden as the first command-line argument.
  */
 public class RemoteSimulatorApplication {

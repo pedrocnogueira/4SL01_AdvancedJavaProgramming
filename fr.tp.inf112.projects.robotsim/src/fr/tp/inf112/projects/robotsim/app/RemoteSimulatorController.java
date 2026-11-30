@@ -21,15 +21,15 @@ import fr.tp.inf112.projects.robotsim.model.RobotSimObjectMapper;
 /**
  * A {@link SimulatorController} that runs its simulation on the remote
  * simulation microservice instead of in this JVM.
- * <p>
+ *
  * Starting the animation issues a {@code POST} that tells the service to read
  * the model from the persistence server and start simulating it; stopping it
  * issues a {@code DELETE}. While the animation runs, a background thread polls
  * the service ({@code GET}) for the latest state of the model and feeds each
  * fresh copy to the viewer through {@link #setCanvas(Canvas)}.
- * <p>
+ *
  * Each poll returns a brand-new {@link Factory} parsed from JSON, so the
- * observers (the viewer) cannot live on the model - they would be lost at the
+ * observers (the viewer) cannot live on the model: they would be lost at the
  * next poll. This controller therefore keeps its own observer list and, on
  * every model swap, re-attaches those observers to the fresh model and notifies
  * them so the viewer repaints.
@@ -105,13 +105,13 @@ public class RemoteSimulatorController extends SimulatorController {
 	@Override
 	public void startAnimation() {
 		if (animationRunning) {
-			// Already running - do not start a second polling thread.
+			// Already running: do not start a second polling thread.
 			return;
 		}
 
 		final String modelId = currentModelId();
 		if (modelId == null) {
-			LOGGER.warning("No model selected - open a factory before starting the simulation.");
+			LOGGER.warning("No model selected: open a factory before starting the simulation.");
 
 			return;
 		}

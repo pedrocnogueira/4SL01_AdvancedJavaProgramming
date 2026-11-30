@@ -19,7 +19,7 @@ import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
  * Provides the {@link ObjectMapper} Spring uses to serialize factory models to
  * JSON. It activates default typing (so the concrete subtype of each component
  * and shape is recorded), restricted to the model packages by a
- * {@link PolymorphicTypeValidator} - the same configuration as the serialization
+ * {@link PolymorphicTypeValidator}, the same configuration as the serialization
  * test, so what the service sends matches what the viewer can parse.
  */
 @Configuration
