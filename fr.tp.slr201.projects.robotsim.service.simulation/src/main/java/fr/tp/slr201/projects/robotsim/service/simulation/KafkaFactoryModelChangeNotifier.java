@@ -1,9 +1,13 @@
 package fr.tp.slr201.projects.robotsim.service.simulation;
 
+import java.util.HashMap;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import org.apache.kafka.clients.admin.NewTopic;
+import org.springframework.kafka.config.TopicBuilder;
+import org.springframework.kafka.core.KafkaAdmin;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.KafkaHeaders;
 import org.springframework.kafka.support.SendResult;
@@ -21,8 +25,8 @@ import fr.tp.inf112.projects.robotsim.model.SimulationTopicsUtils;
  * simulation microservice installs this on the factory it simulates, so remote
  * viewers subscribed to the topic are notified of every change.
  *
- * The topic ({@code simulation-<factory id>}) is created on first publish by the
- * broker's topic auto-creation; the name comes from {@link SimulationTopicsUtils}
+ * The topic ({@code simulation-<factory id>}) is created when the notifier is
+ * constructed (see {@link #createTopic()}); the name comes from {@link SimulationTopicsUtils}
  * so the viewer subscribes to exactly the topic this notifier publishes to.
  */
 public class KafkaFactoryModelChangeNotifier implements FactoryModelChangedNotifier {
@@ -40,6 +44,28 @@ public class KafkaFactoryModelChangeNotifier implements FactoryModelChangedNotif
 		this.factoryModel = factoryModel;
 		this.simulationEventTemplate = simulationEventTemplate;
 		this.topicName = SimulationTopicsUtils.getTopicName(factoryModel);
+
+		createTopic();
+	}
+
+	/**
+	 * Creates the topic up front, with an admin client using the template's own
+	 * connection settings. If that fails (e.g. the broker is not reachable yet),
+	 * the broker's topic auto-creation still creates it on first publish.
+	 */
+	private void createTopic() {
+		final NewTopic topic = TopicBuilder.name(topicName).build();
+
+		final KafkaAdmin admin = new KafkaAdmin(new HashMap<>(
+				simulationEventTemplate.getProducerFactory().getConfigurationProperties()));
+		admin.setOperationTimeout(5);
+
+		try {
+			admin.createOrModifyTopics(topic);
+		}
+		catch (final Exception ex) {
+			LOGGER.log(Level.WARNING, "Could not create topic '" + topicName + "'; relying on broker auto-creation.", ex);
+		}
 	}
 
 	/**

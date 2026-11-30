@@ -6,6 +6,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -40,13 +41,21 @@ public class SimulationController {
 
     /**
      * Starts simulating the model with the given id: reads it from the persistence
-     * server, stores it, and starts its simulation.
+     * server, stores it, and starts its simulation. If the model is already being
+     * simulated, the running simulation is kept (a second viewer simply joins it).
      *
-     * @return {@code true} if the simulation was started, {@code false} otherwise.
+     * @return {@code true} if the model is being simulated, {@code false} otherwise.
      */
     @PostMapping("/{id}")
-    public boolean startSimulation(@PathVariable final String id) {
+    public synchronized boolean startSimulation(@PathVariable final String id) {
         LOGGER.info("Request to start simulating model '" + id + "'.");
+
+        final Factory runningModel = simulatedModels.get(id);
+        if (runningModel != null && runningModel.isSimulationStarted()) {
+            LOGGER.info("Model '" + id + "' is already being simulated.");
+
+            return true;
+        }
 
         try {
             final Factory factoryModel = (Factory) persistenceManager.read(id);
@@ -70,18 +79,21 @@ public class SimulationController {
     }
 
     /**
-     * Returns the current state of a simulated model so a remote viewer can display it.
+     * Returns the current state of a simulated model so a remote viewer can display
+     * it, or 404 if no model with this id is being simulated.
      */
     @GetMapping("/{id}")
-    public Factory getSimulatedModel(@PathVariable final String id) {
-        return simulatedModels.get(id);
+    public ResponseEntity<Factory> getSimulatedModel(@PathVariable final String id) {
+        final Factory factoryModel = simulatedModels.get(id);
+
+        return factoryModel == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(factoryModel);
     }
 
     /**
      * Stops the simulation of the model with the given id and forgets it.
      */
     @DeleteMapping("/{id}")
-    public void stopSimulation(@PathVariable final String id) {
+    public synchronized void stopSimulation(@PathVariable final String id) {
         LOGGER.info("Request to stop simulating model '" + id + "'.");
 
         final Factory factoryModel = simulatedModels.remove(id);
