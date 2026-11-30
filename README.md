@@ -9,7 +9,7 @@ The project evolves one simulator through four exercises, each building on the l
 | Exercise | Theme | What it adds |
 |---|---|---|
 | 1 | Concurrent programming | Each component runs on its own thread; synchronized movement, livelock-free navigation |
-| 2 | Logging & client–server persistence | `java.util.logging` config; a socket **persistence server** to save/open models remotely |
+| 2 | Logging & client-server persistence | `java.util.logging` config; a socket **persistence server** to save/open models remotely |
 | 3 | Microservices & REST | A Spring Boot **simulation microservice**; the model is made JSON-serializable (Jackson); a viewer that drives a simulation it doesn't host, over REST |
 | 4 | Event-driven microservices | The microservice publishes each model change to a **Kafka** topic; the viewer consumes events instead of polling |
 
@@ -27,15 +27,15 @@ helloworld-service/                              Minimal Spring Boot warm-up (Ex
 
 ## Branches
 
-- **`main`** — the full project through Exercise 4 (event-driven / Kafka).
-- **`exercise-3`** — a snapshot at the end of Exercise 3 (the REST/polling distributed
+- **`main`**: the full project through Exercise 4 (event-driven / Kafka).
+- **`exercise-3`**: a snapshot at the end of Exercise 3 (the REST/polling distributed
   viewer, before the Kafka refactor).
 
 ## Prerequisites
 
 - **JDK 17+**
 - **Maven** (for the microservice)
-- **Apache Kafka** on `localhost:9092` (Exercise 4 only) — e.g. `brew install kafka`
+- **Apache Kafka** on `localhost:9092` (Exercise 4 only), e.g. `brew install kafka`
 
 ## Build
 
@@ -48,11 +48,11 @@ helloworld-service/                              Minimal Spring Boot warm-up (Ex
 
 ## Run
 
-### Monolithic simulator (Exercises 1–2)
+### Monolithic simulator (Exercises 1-2)
 Run `SimulatorApplication`, then **Animation → Start**. `File → Save/Open Canvas` persists
 models to the running `FactoryPersistenceServer` (port **2800**).
 
-### Distributed simulator (Exercises 3–4)
+### Distributed simulator (Exercises 3-4)
 1. (Ex4 only) Start Kafka: `brew services start kafka`
 2. Start `FactoryPersistenceServer` from a directory containing your `.factory` model files
    (port **2800**).
@@ -61,7 +61,7 @@ models to the running `FactoryPersistenceServer` (port **2800**).
 4. Run `RemoteSimulatorApplication`, then `File → Open` a model and **Animation → Start**.
 
 The microservice reads the model from the persistence server and runs the simulation; the
-viewer displays the live model — by **polling REST** on `exercise-3`, or by **consuming Kafka
+viewer displays the live model, by **polling REST** on `exercise-3`, or by **consuming Kafka
 events** (topic `simulation-<model id>`) on `main`.
 
 The REST API (`SimulationController`) is available either way:
@@ -76,5 +76,5 @@ The REST API (`SimulationController`) is available either way:
 
 - A model `id` is its persistence file name **including the `.factory` extension**
   (e.g. `POST /simulation/mymodel.factory`).
-- **Stop the animation before `File → Save`** — the save prompt is modal and the running
+- **Stop the animation before `File → Save`**: the save prompt is modal and the running
   simulation otherwise keeps the UI thread busy.
