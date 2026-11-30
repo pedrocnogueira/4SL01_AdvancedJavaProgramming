@@ -29,6 +29,18 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
+        <!-- Kafka: the microservice publishes each model change as an event to a
+             per-factory topic (version managed by the Spring Boot parent). -->
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- The robotic factory simulator (model + remote persistence client) and its libraries,
              referenced as system-scope jars so no mvn install step is needed. -->
         <dependency>

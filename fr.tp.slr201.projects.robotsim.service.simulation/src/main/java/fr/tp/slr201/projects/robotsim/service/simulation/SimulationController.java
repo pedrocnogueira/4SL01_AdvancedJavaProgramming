@@ -5,6 +5,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.tp.inf112.projects.robotsim.model.Factory;
+import fr.tp.inf112.projects.robotsim.model.FactoryModelChangedNotifier;
 import fr.tp.inf112.projects.robotsim.model.RemoteFactoryPersistenceManager;
 
 /**
@@ -31,6 +34,10 @@ public class SimulationController {
     /** Reads models from the Exercise 2 persistence server over a socket. */
     private final RemoteFactoryPersistenceManager persistenceManager = new RemoteFactoryPersistenceManager(null);
 
+    /** Publishes factory events to the per-factory Kafka topics (see {@link SimulationServiceConfig}). */
+    @Autowired
+    private KafkaTemplate<String, Factory> simulationEventTemplate;
+
     /**
      * Starts simulating the model with the given id: reads it from the persistence
      * server, stores it, and starts its simulation.
@@ -44,6 +51,13 @@ public class SimulationController {
         try {
             final Factory factoryModel = (Factory) persistenceManager.read(id);
             simulatedModels.put(id, factoryModel);
+
+            // Publish this model's changes as Kafka events instead of notifying
+            // local observers (there are none on the service side).
+            final FactoryModelChangedNotifier notifier =
+                    new KafkaFactoryModelChangeNotifier(factoryModel, simulationEventTemplate);
+            factoryModel.setNotifier(notifier);
+
             factoryModel.startSimulation();
 
             return true;

@@ -13,5 +13,7 @@
 	<classpathentry kind="lib" path="libs/jackson/jackson-databind-2.17.2.jar"/>
 	<classpathentry kind="lib" path="libs/jackson/jackson-core-2.17.2.jar"/>
 	<classpathentry kind="lib" path="libs/jackson/jackson-annotations-2.17.2.jar"/>
+	<classpathentry kind="lib" path="libs/kafka/kafka-clients-3.7.1.jar"/>
+	<classpathentry kind="lib" path="libs/kafka/slf4j-api-2.0.3.jar"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>
