@@ -1,5 +1,7 @@
 package fr.tp.inf112.projects.robotsim.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import fr.tp.inf112.projects.canvas.model.Style;
 import fr.tp.inf112.projects.canvas.model.impl.RGBColor;
 import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
@@ -69,8 +71,14 @@ public class Door extends Component {
 		return new RectangularShape(xCoordinate, yCoordinate, THICKNESS, doorWidth);
 	}
 	
+	/**
+	 * Whether the door lets robots through. Serialized explicitly (the getter is
+	 * private) so an open door stays open across a JSON round-trip - otherwise it
+	 * would default to closed and trap robots inside or outside the room.
+	 */
+	@JsonProperty
 	private boolean open;
-	
+
 	private final Room room;
 	
 	private static final Style OPEN_STYLE = new ComponentStyle(RGBColor.WHITE, null, 0, null);

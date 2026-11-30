@@ -13,15 +13,7 @@ public class Room extends Component {
 	public static enum WALL {LEFT, TOP, RIGHT, BOTTOM};
 	
 	private static final int WALL_THICKNESS = 5;
-	
-	private final PositionedShape leftWall;
-	
-	private final PositionedShape rightWall;
-	
-	private final PositionedShape topWall;
-	
-	private final PositionedShape bottomWall;
-	
+
 	private final List<Area> areas;
 
 	private final List<Door> doors;
@@ -34,14 +26,31 @@ public class Room extends Component {
 				final RectangularShape shape,
 				final String name) {
 		super(factory, shape, name);
-		
-		leftWall = new RectangularShape(getxCoordinate(), getyCoordinate(), WALL_THICKNESS, getHeight() + WALL_THICKNESS);
-		rightWall = new RectangularShape(getxCoordinate() + getWidth(), getyCoordinate(), WALL_THICKNESS, getHeight() + WALL_THICKNESS);
-		topWall = new RectangularShape(getxCoordinate(), getyCoordinate(), getWidth(), WALL_THICKNESS);
-		bottomWall = new RectangularShape(getxCoordinate(), getyCoordinate() + getHeight(), getWidth(), WALL_THICKNESS);
-		
+
 		areas = new ArrayList<>();
 		doors = new ArrayList<>();
+	}
+
+	// The four walls are derived from the room's shape, so they are computed on
+	// demand rather than stored. Storing them broke JSON deserialization: Jackson
+	// builds the object with the empty constructor (null shape) and sets the real
+	// shape afterwards, so walls captured at construction time would be wrong and
+	// never recomputed - letting robots path straight through them.
+
+	private PositionedShape getLeftWall() {
+		return new RectangularShape(getxCoordinate(), getyCoordinate(), WALL_THICKNESS, getHeight() + WALL_THICKNESS);
+	}
+
+	private PositionedShape getRightWall() {
+		return new RectangularShape(getxCoordinate() + getWidth(), getyCoordinate(), WALL_THICKNESS, getHeight() + WALL_THICKNESS);
+	}
+
+	private PositionedShape getTopWall() {
+		return new RectangularShape(getxCoordinate(), getyCoordinate(), getWidth(), WALL_THICKNESS);
+	}
+
+	private PositionedShape getBottomWall() {
+		return new RectangularShape(getxCoordinate(), getyCoordinate() + getHeight(), getWidth(), WALL_THICKNESS);
 	}
 	
 	protected boolean addArea(final Area area) {
@@ -62,23 +71,23 @@ public class Room extends Component {
 
 	@Override
 	public boolean overlays(final PositionedShape shape) {
-		return leftWall.overlays(shape) || rightWall.overlays(shape) || 
-			   topWall.overlays(shape) || bottomWall.overlays(shape);
+		return getLeftWall().overlays(shape) || getRightWall().overlays(shape) ||
+			   getTopWall().overlays(shape) || getBottomWall().overlays(shape);
 	}
 
 	@Override
 	public boolean canBeOverlayed(final PositionedShape shape) {
 		final Door overlayedDoor = getOverlayedDoor(shape);
-		
+
 		if (overlayedDoor != null) {
 			return overlayedDoor.canBeOverlayed(shape);
 		}
-		
-		if (leftWall.overlays(shape) || rightWall.overlays(shape) || 
-			topWall.overlays(shape) || bottomWall.overlays(shape)) {
+
+		if (getLeftWall().overlays(shape) || getRightWall().overlays(shape) ||
+			getTopWall().overlays(shape) || getBottomWall().overlays(shape)) {
 			return false;
 		}
-		
+
 		return true;
 	}
 	

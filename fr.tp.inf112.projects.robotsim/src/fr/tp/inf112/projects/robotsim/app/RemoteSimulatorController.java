@@ -104,6 +104,11 @@ public class RemoteSimulatorController extends SimulatorController {
 	 */
 	@Override
 	public void startAnimation() {
+		if (animationRunning) {
+			// Already running - do not start a second polling thread.
+			return;
+		}
+
 		final String modelId = currentModelId();
 		if (modelId == null) {
 			LOGGER.warning("No model selected - open a factory before starting the simulation.");

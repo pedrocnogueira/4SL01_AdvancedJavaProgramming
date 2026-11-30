@@ -10,6 +10,7 @@ import fr.tp.inf112.projects.canvas.model.Style;
 import fr.tp.inf112.projects.canvas.model.impl.RGBColor;
 import fr.tp.inf112.projects.robotsim.model.motion.Motion;
 import fr.tp.inf112.projects.robotsim.model.path.FactoryPathFinder;
+import fr.tp.inf112.projects.robotsim.model.path.JGraphTDijkstraFactoryPathFinder;
 import fr.tp.inf112.projects.robotsim.model.shapes.CircularShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.PositionedShape;
 import fr.tp.inf112.projects.robotsim.model.shapes.RectangularShape;
@@ -38,8 +39,15 @@ public class Robot extends Component {
 	
 	private Position blockedTargetPosition;
 	
+	/**
+	 * Not serialized to JSON: it holds a navigation graph tied to the factory,
+	 * which would create a reference cycle and is expensive to carry. It is rebuilt
+	 * lazily from the (restored) factory when a deserialized robot starts moving -
+	 * see {@link #getPathFinder()}.
+	 */
+	@JsonIgnore
 	private FactoryPathFinder pathFinder;
-	
+
 	private Position nextPosition = null;
 
 	protected Robot() {
@@ -82,11 +90,17 @@ public class Robot extends Component {
 		return blockedTargetPosition;
 	}
 	
-	private List<Component> getTargetComponents() {
+	/**
+	 * Public so Jackson serializes the robot's targets (and reads them back): a
+	 * robot that has lost its targets would have nothing to move towards. The
+	 * targets deserialize as independent copies, which is fine because navigation
+	 * is driven by their positions, not their identity.
+	 */
+	public List<Component> getTargetComponents() {
 		if (targetComponents == null) {
 			targetComponents = new ArrayList<>();
 		}
-		
+
 		return targetComponents;
 	}
 	
@@ -175,8 +189,23 @@ public class Robot extends Component {
 	}
 	
 	
+	/**
+	 * The path finder, rebuilt from the factory if it was not set (for instance on
+	 * a model deserialized from JSON, where the path finder is not carried). Both
+	 * concrete finders are equivalent for navigation, so a default JGraphT one is
+	 * used when none was provided.
+	 */
+	private FactoryPathFinder getPathFinder() {
+		if (pathFinder == null) {
+			final Factory factory = getFactory();
+			pathFinder = new JGraphTDijkstraFactoryPathFinder(factory, factory.getPathResolution());
+		}
+
+		return pathFinder;
+	}
+
 	private void computePathToCurrentTargetComponent() {
-		final List<Position> currentPathPositions = pathFinder.findPath(this, currTargetComponent);
+		final List<Position> currentPathPositions = getPathFinder().findPath(this, currTargetComponent);
 		currentPathPositionsIter = currentPathPositions.iterator();
 	}
 	

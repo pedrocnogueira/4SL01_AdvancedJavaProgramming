@@ -47,6 +47,15 @@ public class TestRobotSimSerializationJSON {
         return objectMapper.readValue(json, Factory.class);
     }
 
+    /**
+     * Returns a sample factory that has been serialized to JSON text and read back
+     * into a model. Used by the second testing stage to launch the simulator on a
+     * round-tripped model and confirm it still simulates correctly.
+     */
+    public static Factory buildRoundTrippedFactory() throws Exception {
+        return roundTrip(buildFactory());
+    }
+
     public static void main(final String[] args) throws Exception {
         final Factory factory = buildFactory();
 
@@ -74,9 +83,20 @@ public class TestRobotSimSerializationJSON {
         final Area area2 = new Area(room2, new RectangularShape(135, 35, 50, 50), "Production Area 2");
         final Machine machine2 = new Machine(area2, new RectangularShape(150, 50, 15, 15), "Machine 2");
 
+        final int baselineSize = 3;
+        final int xCoordinate = 10;
+        final int yCoordinate = 165;
+        final int width = 10;
+        final int height = 30;
         final BasicPolygonShape conveyorShape = new BasicPolygonShape();
-        conveyorShape.addPoint(new BasicPoint(10, 165));
-        conveyorShape.addPoint(new BasicPoint(20, 165));
+        conveyorShape.addPoint(new BasicPoint(xCoordinate, yCoordinate));
+        conveyorShape.addPoint(new BasicPoint(xCoordinate + width, yCoordinate));
+        conveyorShape.addPoint(new BasicPoint(xCoordinate + width, yCoordinate + height - baselineSize));
+        conveyorShape.addPoint(new BasicPoint(xCoordinate + width + baselineSize, yCoordinate + height - baselineSize));
+        conveyorShape.addPoint(new BasicPoint(xCoordinate + width + baselineSize, yCoordinate + height));
+        conveyorShape.addPoint(new BasicPoint(xCoordinate - baselineSize, yCoordinate + height));
+        conveyorShape.addPoint(new BasicPoint(xCoordinate - baselineSize, yCoordinate + height - baselineSize));
+        conveyorShape.addPoint(new BasicPoint(xCoordinate, yCoordinate + height - baselineSize));
         final Conveyor conveyor1 = new Conveyor(factory, conveyorShape, "Conveyor 1");
 
         final Room chargingRoom = new Room(factory, new RectangularShape(125, 125, 50, 50), "Charging Room");
