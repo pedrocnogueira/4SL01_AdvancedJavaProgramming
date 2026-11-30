@@ -1,6 +1,7 @@
 package fr.tp.inf112.projects.robotsim.app;
 
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -226,8 +227,11 @@ public class RemoteSimulatorController extends SimulatorController {
 		}
 	}
 
-	private URI modelUri(final String modelId) {
-		// The REST path is /simulation/{id}; the id is a simple persistence file name.
-		return URI.create(serviceBaseUrl + "/" + modelId);
+	private URI modelUri(final String modelId) throws URISyntaxException {
+		// The multi-argument URI constructor percent-encodes the path, so model ids
+		// (file names) containing spaces or other reserved characters stay valid.
+		final URI base = URI.create(serviceBaseUrl);
+
+		return new URI(base.getScheme(), null, base.getHost(), base.getPort(), base.getPath() + "/" + modelId, null, null);
 	}
 }

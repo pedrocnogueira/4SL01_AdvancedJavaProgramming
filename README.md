@@ -33,7 +33,7 @@ helloworld-service/                              Minimal Spring Boot warm-up (Ex
 
 ## Prerequisites
 
-- **JDK 17+**
+- **JDK 17** or newer (everything targets Java 17)
 - **Maven** (for the microservice)
 - **Apache Kafka** on `localhost:9092` (Exercise 4 only), e.g. `brew install kafka`
 
@@ -45,20 +45,37 @@ helloworld-service/                              Minimal Spring Boot warm-up (Ex
 - **Command line:** the simulator compiles against `libs/`; the microservice builds with
   `mvn compile` (it uses the simulator via a vendored `lib/robotsim.jar`, so no `mvn install`
   of the simulator is needed).
+- **After changing the simulator**, rebuild the microservice's vendored jar for Java 17 (from
+  `fr.tp.inf112.projects.robotsim`):
+
+  ```
+  javac --release 17 -d /tmp/robotsim-classes \
+        -cp "$(find libs -name '*.jar' ! -path '*/jgrapht/*' | tr '\n' ':')libs/jgrapht/lib/jgrapht-core-1.5.2.jar:libs/jgrapht/lib/jheaps-0.14.jar" \
+        $(find src -name '*.java')
+  jar cf ../fr.tp.slr201.projects.robotsim.service.simulation/lib/robotsim.jar -C /tmp/robotsim-classes fr
+  ```
 
 ## Run
 
+Shared Eclipse launch configurations for everything below are in
+`fr.tp.inf112.projects.robotsim/config/` (`Run → Run Configurations...`). They run from the
+project folder with `config/logging.properties`.
+
+A sample model, **`test.factory`** (the factory built by `SimulatorApplication`), is in
+`fr.tp.inf112.projects.robotsim/`. The persistence server serves and saves the `.factory` files
+of its working directory, which is that folder when started from its launch configuration.
+
 ### Monolithic simulator (Exercises 1-2)
-Run `SimulatorApplication`, then **Animation → Start**. `File → Save/Open Canvas` persists
-models to the running `FactoryPersistenceServer` (port **2800**).
+Start `FactoryPersistenceServer` (port **2800**), then run `SimulatorApplication` and
+**Animation → Start**. `File → Save/Open Canvas` persists models through the persistence server.
 
 ### Distributed simulator (Exercises 3-4)
 1. (Ex4 only) Start Kafka: `brew services start kafka`
-2. Start `FactoryPersistenceServer` from a directory containing your `.factory` model files
-   (port **2800**).
+2. Start `FactoryPersistenceServer` (port **2800**).
 3. Start the microservice: `mvn spring-boot:run` in
    `fr.tp.slr201.projects.robotsim.service.simulation` (port **8080**).
-4. Run `RemoteSimulatorApplication`, then `File → Open` a model and **Animation → Start**.
+4. Run `RemoteSimulatorApplication`, then `File → Open` `test.factory` (or a model you saved)
+   and **Animation → Start**.
 
 The microservice reads the model from the persistence server and runs the simulation; the
 viewer displays the live model, by **polling REST** on `exercise-3`, or by **consuming Kafka
@@ -68,13 +85,20 @@ The REST API (`SimulationController`) is available either way:
 
 | Method | Path | Action |
 |---|---|---|
-| `POST` | `/simulation/{id}` | start simulating model `{id}`, read from the persistence server |
-| `GET` | `/simulation/{id}` | current state of the model as JSON |
+| `POST` | `/simulation/{id}` | start simulating model `{id}`, read from the persistence server (`true`/`false`); a model already running keeps its simulation |
+| `GET` | `/simulation/{id}` | current state of the model as JSON, or `404` if it is not being simulated |
 | `DELETE` | `/simulation/{id}` | stop the simulation |
+
+## Tests
+
+`TestRobotSimSerializationJSON` (JUnit 5, in the simulator's `test/` source folder) checks that
+the JSON round-trip keeps the whole model and that the round-tripped model still simulates. Run
+it with the `config/TestRobotSimSerializationJSON.launch` JUnit launch configuration.
 
 ## Notes
 
 - A model `id` is its persistence file name **including the `.factory` extension**
-  (e.g. `POST /simulation/mymodel.factory`).
+  (e.g. `POST /simulation/mymodel.factory`). Characters that Kafka does not allow in topic
+  names (e.g. spaces) are replaced with `_` in the topic name.
 - **Stop the animation before `File → Save`**: the save prompt is modal and the running
   simulation otherwise keeps the UI thread busy.

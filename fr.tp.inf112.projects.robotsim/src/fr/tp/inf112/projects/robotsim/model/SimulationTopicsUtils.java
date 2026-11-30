@@ -27,8 +27,12 @@ public final class SimulationTopicsUtils {
 		return getTopicName(factoryModel.getId());
 	}
 
-	/** The topic for a factory id (the persistence file name). */
+	/**
+	 * The topic for a factory id (the persistence file name). Kafka topic names may
+	 * only contain ASCII letters, digits, '.', '_' and '-', so any other character
+	 * of the id (e.g. a space) is replaced with '_'.
+	 */
 	public static String getTopicName(final String factoryModelId) {
-		return TOPIC_PREFIX + factoryModelId;
+		return TOPIC_PREFIX + factoryModelId.replaceAll("[^a-zA-Z0-9._-]", "_");
 	}
 }

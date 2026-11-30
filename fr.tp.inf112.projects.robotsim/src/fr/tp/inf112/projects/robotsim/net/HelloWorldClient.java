@@ -5,8 +5,11 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
+import java.util.logging.Logger;
 
 public class HelloWorldClient {
+
+    private static final Logger LOGGER = Logger.getLogger(HelloWorldClient.class.getName());
 
     private static final int PORT = 3000;
 
@@ -18,10 +21,8 @@ public class HelloWorldClient {
 
             out.println("my message");
 
-
             final String msg = in.readLine();
-            System.out.println("The server returned:");
-            System.out.println(msg);
+            LOGGER.info("The server returned: " + msg);
         }
 
     }

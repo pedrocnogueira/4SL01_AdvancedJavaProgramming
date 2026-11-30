@@ -149,7 +149,7 @@ public class Robot extends Component {
 				final Position target = motion.getTargetPosition();
 				final PositionedShape targetShape = new RectangularShape(target.getxCoordinate(), target.getyCoordinate(), 2, 2);
 				
-				while (getFactory().hasMobileComponentAt(targetShape, this)) {
+				while (getFactory().isSimulationStarted() && getFactory().hasMobileComponentAt(targetShape, this)) {
 					blockedTargetPosition = target;
 					
 					if(isLivelyLocked()) {

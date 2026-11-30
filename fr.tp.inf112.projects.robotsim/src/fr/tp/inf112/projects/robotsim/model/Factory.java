@@ -34,7 +34,10 @@ public class Factory extends Component implements Canvas, Observable {
 	@JsonIgnore
 	private transient FactoryModelChangedNotifier notifier;
 
-	private transient boolean simulationStarted;
+	private transient volatile boolean simulationStarted;
+
+	/** Component threads of the current (or last) simulation run. */
+	private transient List<Thread> simulationThreads;
 	
 	private int pathResolution;
 
@@ -142,9 +145,11 @@ public class Factory extends Component implements Canvas, Observable {
 
 	public void startSimulation() {
 		if (!isSimulationStarted()) {
+			// Threads of a previous run may still be finishing their last cycle; starting
+			// before they exit would give those components a second thread.
+			awaitSimulationThreads();
 			this.simulationStarted = true;
 			notifyObservers();
-			
 			
 			behave();
 		}
@@ -152,26 +157,44 @@ public class Factory extends Component implements Canvas, Observable {
 
 	public void stopSimulation() {
 		if (isSimulationStarted()) {
-			this.simulationStarted = false;
+			synchronized (this) {
+				this.simulationStarted = false;
+				// Wake robots waiting for a position so their threads see the stop and exit.
+				notifyAll();
+			}
 			
 			notifyObservers();
 		}
 	}
 
+	private void awaitSimulationThreads() {
+		if (simulationThreads == null) {
+			return;
+		}
+
+		for (final Thread thread : simulationThreads) {
+			try {
+				thread.join(1000);
+			} catch (final InterruptedException ex) {
+				Thread.currentThread().interrupt();
+				return;
+			}
+		}
+
+		simulationThreads = null;
+	}
+
 	@Override
 	public boolean behave() {
-		boolean behaved = true;
-		
+		simulationThreads = new ArrayList<>();
+
 		for (final Component component : getComponents()) {
-			
-			Thread t = new Thread(component);
-			
-			t.start();
-			
-//			behaved = component.behave() || behaved;
+			final Thread thread = new Thread(component, "robotsim-" + component.getName());
+			simulationThreads.add(thread);
+			thread.start();
 		}
 		
-		return behaved;
+		return true;
 	}
 	
 	@Override
