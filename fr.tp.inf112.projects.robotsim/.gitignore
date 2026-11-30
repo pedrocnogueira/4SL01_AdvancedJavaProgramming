@@ -1,5 +1,6 @@
 # Compiled output
 /bin/
+/bin-test/
 
 # macOS
 .DS_Store

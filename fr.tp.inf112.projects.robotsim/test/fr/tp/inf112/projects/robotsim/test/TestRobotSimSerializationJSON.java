@@ -1,11 +1,25 @@
 package fr.tp.inf112.projects.robotsim.test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.logging.Logger;
+
+import org.junit.jupiter.api.Test;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import fr.tp.inf112.projects.canvas.model.Figure;
 
 import fr.tp.inf112.projects.canvas.model.impl.BasicPoint;
 import fr.tp.inf112.projects.robotsim.model.Area;
 import fr.tp.inf112.projects.robotsim.model.Battery;
 import fr.tp.inf112.projects.robotsim.model.ChargingStation;
+import fr.tp.inf112.projects.robotsim.model.Component;
 import fr.tp.inf112.projects.robotsim.model.Conveyor;
 import fr.tp.inf112.projects.robotsim.model.Door;
 import fr.tp.inf112.projects.robotsim.model.Factory;
@@ -22,10 +36,12 @@ import fr.tp.inf112.projects.robotsim.model.shapes.RectangularShape;
 
 /**
  * Checks that the robotic factory model can be serialized to JSON text and read
- * back into an equivalent model. Run its {@code main} method (it can be turned
- * into a JUnit {@code @Test} once JUnit is on the build path).
+ * back into an equivalent model that still simulates. Run it with the
+ * {@code config/TestRobotSimSerializationJSON.launch} JUnit launch configuration.
  */
 public class TestRobotSimSerializationJSON {
+
+    private static final Logger LOGGER = Logger.getLogger(TestRobotSimSerializationJSON.class.getName());
 
     /**
      * The {@link ObjectMapper} configured for the factory model. Delegates to
@@ -56,19 +72,65 @@ public class TestRobotSimSerializationJSON {
         return roundTrip(buildFactory());
     }
 
-    public static void main(final String[] args) throws Exception {
+    @Test
+    public void roundTripKeepsTheModel() throws Exception {
         final Factory factory = buildFactory();
 
         final Factory roundTrip = roundTrip(factory);
+        LOGGER.info(roundTrip.toString());
 
-        final int expected = factory.getFigures().size();
-        final int actual = roundTrip.getFigures().size();
+        assertEquals(factory.getName(), roundTrip.getName());
+        assertEquals(componentSummaries(factory), componentSummaries(roundTrip));
+    }
 
-        System.out.println("Components: expected " + expected + ", got " + actual);
-        if (actual != expected) {
-            throw new AssertionError("Component count changed during the JSON round-trip.");
+    /**
+     * Second testing stage: the round-tripped model must still simulate, i.e. its
+     * robots move and no simulation thread dies (e.g. on a livelock).
+     */
+    @Test
+    public void roundTrippedFactorySimulates() throws Exception {
+        final Factory factory = buildRoundTrippedFactory();
+        final List<Throwable> threadFailures = Collections.synchronizedList(new ArrayList<>());
+        final Thread.UncaughtExceptionHandler previousHandler = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, ex) -> threadFailures.add(ex));
+
+        try {
+            final List<String> before = robotPositions(factory);
+            factory.startSimulation();
+            Thread.sleep(5000);
+            factory.stopSimulation();
+
+            assertNotEquals(before, robotPositions(factory), "The robots did not move.");
+            assertTrue(threadFailures.isEmpty(), "A simulation thread failed: " + threadFailures);
         }
-        System.out.println("JSON round-trip OK for factory '" + roundTrip.getName() + "'.");
+        finally {
+            Thread.setDefaultUncaughtExceptionHandler(previousHandler);
+        }
+    }
+
+    private static List<String> componentSummaries(final Factory factory) {
+        final List<String> summaries = new ArrayList<>();
+        for (final Figure figure : factory.getFigures()) {
+            final Component component = (Component) figure;
+            summaries.add(component.getClass().getSimpleName() + " '" + component.getName() + "' at ("
+                    + component.getxCoordinate() + ", " + component.getyCoordinate() + ")");
+        }
+
+        return summaries;
+    }
+
+    private static List<String> robotPositions(final Factory factory) {
+        final List<String> positions = new ArrayList<>();
+        synchronized (factory) {
+            for (final Figure figure : factory.getFigures()) {
+                if (figure instanceof Robot) {
+                    final Robot robot = (Robot) figure;
+                    positions.add(robot.getxCoordinate() + "," + robot.getyCoordinate());
+                }
+            }
+        }
+
+        return positions;
     }
 
     public static Factory buildFactory() {
