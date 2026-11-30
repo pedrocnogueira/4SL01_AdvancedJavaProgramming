@@ -95,6 +95,29 @@ The REST API (`SimulationController`) is available either way:
 the JSON round-trip keeps the whole model and that the round-tripped model still simulates. Run
 it with the `config/TestRobotSimSerializationJSON.launch` JUnit launch configuration.
 
+## Beyond the project requirements
+
+A few things here go beyond what the exercise handouts strictly asked for, added for better
+organization, robustness or real-world fidelity:
+
+- **Deterministic start/stop.** Stopping a simulation ends every component thread (waiting robots
+  are woken so they can exit), and starting one waits for a previous run's threads to finish, so
+  repeated start/stop cycles never leak or double threads.
+- **Service robustness.** A `POST` for an already-running model keeps it running instead of
+  orphaning its threads; `GET` for a model that is not simulated returns `404`; the Kafka topic
+  is created explicitly (so brokers with topic auto-creation disabled still work); and model ids
+  are sanitized for topic names and percent-encoded in the service URI.
+- **Single source of truth for shared configuration.** `RobotSimObjectMapper` (the Jackson
+  mapper) and `SimulationTopicsUtils` (the broker address and per-factory topic name) are shared
+  by the producer, the consumer and the test, so both sides always agree.
+- **Self-contained microservice build.** The simulator is vendored into the service as
+  `lib/robotsim.jar` (its libraries referenced by relative path), so the service builds with no
+  `mvn install` step for the simulator.
+- **JUnit 5 serialization test** in its own `test/` source folder, kept off the simulator's main
+  classpath and out of the vendored jar, with a shared launch configuration.
+- **Developer convenience.** Shared Eclipse launch configurations for every runnable, and a
+  committed sample `test.factory`, so the whole stack runs out of the box.
+
 ## Notes
 
 - A model `id` is its persistence file name **including the `.factory` extension**
