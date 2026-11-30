@@ -174,7 +174,9 @@ public class Robot extends Component {
 		
 		if (displacement != 0) {
 			notifyObservers();
-		} else if (isLivelyLocked()) {
+		} else if (nextPosition == null && isLivelyLocked()) {
+			// Only sidestep from a regular move: if the sidestep itself is blocked,
+			// give up for this cycle instead of recursing without bound.
 			final Position freeNeighbouringPosition = findFreeNeighbouringPosition(); 
 			
 			if (freeNeighbouringPosition != null) {             
@@ -210,7 +212,9 @@ public class Robot extends Component {
 	}
 	
 	private Motion computeMotion() {
-	    if (!currentPathPositionsIter.hasNext()) {
+	    // A pending sidestep or a retried blocked position is a valid target even
+	    // when the path itself has no positions left.
+	    if (nextPosition == null && blockedTargetPosition == null && !currentPathPositionsIter.hasNext()) {
 	        blocked = true;
 	        return null;
 	    }
