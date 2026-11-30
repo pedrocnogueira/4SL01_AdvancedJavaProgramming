@@ -20,17 +20,17 @@ import fr.tp.inf112.projects.robotsim.model.RobotSimObjectMapper;
 /**
  * A {@link SimulatorController} that runs its simulation on the remote
  * simulation microservice instead of in this JVM.
- * <p>
+ *
  * Starting the animation issues a {@code POST} that tells the service to read
  * the model from the persistence server and start simulating it; stopping it
  * issues a {@code DELETE}. While the animation runs, the controller consumes the
  * model-change events the service publishes to the factory's Kafka topic (via a
  * {@link FactorySimulationEventConsumer}) and feeds each fresh model to the
  * viewer. This replaces the Exercise 3 approach of polling the service over REST.
- * <p>
+ *
  * The viewer's observers are held by a {@link LocalFactoryModelChangedNotifier}
- * on the controller - not on the model, which is replaced by a brand-new parsed
- * {@link Factory} on every event - so the view is refreshed by notifying that
+ * on the controller, not on the model (which is replaced by a brand-new parsed
+ * {@link Factory} on every event), so the view is refreshed by notifying that
  * notifier each time a new model arrives.
  */
 public class RemoteSimulatorController extends SimulatorController {
@@ -95,13 +95,13 @@ public class RemoteSimulatorController extends SimulatorController {
 	@Override
 	public void startAnimation() {
 		if (animationRunning) {
-			// Already running - do not start a second consumer.
+			// Already running: do not start a second consumer.
 			return;
 		}
 
 		final String modelId = currentModelId();
 		if (modelId == null) {
-			LOGGER.warning("No model selected - open a factory before starting the simulation.");
+			LOGGER.warning("No model selected: open a factory before starting the simulation.");
 
 			return;
 		}

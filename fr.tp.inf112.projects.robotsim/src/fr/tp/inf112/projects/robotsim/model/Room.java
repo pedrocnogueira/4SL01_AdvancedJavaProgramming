@@ -35,7 +35,7 @@ public class Room extends Component {
 	// demand rather than stored. Storing them broke JSON deserialization: Jackson
 	// builds the object with the empty constructor (null shape) and sets the real
 	// shape afterwards, so walls captured at construction time would be wrong and
-	// never recomputed - letting robots path straight through them.
+	// never recomputed, letting robots path straight through them.
 
 	private PositionedShape getLeftWall() {
 		return new RectangularShape(getxCoordinate(), getyCoordinate(), WALL_THICKNESS, getHeight() + WALL_THICKNESS);

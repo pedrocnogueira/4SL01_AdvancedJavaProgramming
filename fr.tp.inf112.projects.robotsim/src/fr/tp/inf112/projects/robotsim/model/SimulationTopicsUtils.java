@@ -1,15 +1,13 @@
 package fr.tp.inf112.projects.robotsim.model;
 
 /**
- * Shared Kafka naming/addressing for the event-driven simulation, used by both
- * sides so the producer (simulation microservice) and the consumer (simulator
- * viewer) always agree:
- * <ul>
- *   <li>the broker address, and</li>
- *   <li>the per-factory topic name, derived from the factory id.</li>
- * </ul>
+ * Shared Kafka naming and addressing for the event-driven simulation, used by
+ * both sides so the producer (simulation microservice) and the consumer
+ * (simulator viewer) always agree on the broker address and on the per-factory
+ * topic name, derived from the factory id.
+ *
  * This class is deliberately free of any Kafka-client dependency so it compiles
- * on the plain-Java simulator classpath; the Kafka {@code ConsumerConfig} /
+ * on the plain-Java simulator classpath; the Kafka {@code ConsumerConfig} and
  * {@code ProducerConfig} keys live with the consumer and the producer config.
  */
 public final class SimulationTopicsUtils {

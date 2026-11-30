@@ -20,9 +20,9 @@ import fr.tp.inf112.projects.robotsim.model.SimulationTopicsUtils;
  * topic and feeds each one to the {@link RemoteSimulatorController}. The event
  * value is the JSON text of the simulated factory; the controller parses it with
  * its model-aware object mapper and refreshes the viewer.
- * <p>
+ *
  * Each viewer uses a unique consumer group so it receives every event (rather
- * than sharing/splitting the stream with other viewers), and reads from the
+ * than sharing or splitting the stream with other viewers), and reads from the
  * latest offset so it tracks the live simulation instead of replaying history
  * left on the topic by previous runs.
  */

@@ -20,7 +20,7 @@ import fr.tp.inf112.projects.robotsim.model.SimulationTopicsUtils;
  * event to the factory's Kafka topic instead of calling local observers. The
  * simulation microservice installs this on the factory it simulates, so remote
  * viewers subscribed to the topic are notified of every change.
- * <p>
+ *
  * The topic ({@code simulation-<factory id>}) is created on first publish by the
  * broker's topic auto-creation; the name comes from {@link SimulationTopicsUtils}
  * so the viewer subscribes to exactly the topic this notifier publishes to.

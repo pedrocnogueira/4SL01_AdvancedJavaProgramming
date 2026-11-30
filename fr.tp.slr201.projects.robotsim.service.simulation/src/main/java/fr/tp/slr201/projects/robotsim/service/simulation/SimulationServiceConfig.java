@@ -21,7 +21,7 @@ import fr.tp.inf112.projects.robotsim.model.SimulationTopicsUtils;
 
 /**
  * Spring configuration for the simulation microservice.
- * <p>
+ *
  * Everything Kafka-producer-related is wired here in Java rather than in
  * {@code application.properties}, because the factory values must be serialized
  * with the model-aware {@link ObjectMapper} (the same one the serialization test

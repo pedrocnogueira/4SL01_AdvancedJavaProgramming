@@ -73,7 +73,7 @@ public class Door extends Component {
 	
 	/**
 	 * Whether the door lets robots through. Serialized explicitly (the getter is
-	 * private) so an open door stays open across a JSON round-trip - otherwise it
+	 * private) so an open door stays open across a JSON round-trip; otherwise it
 	 * would default to closed and trap robots inside or outside the room.
 	 */
 	@JsonProperty

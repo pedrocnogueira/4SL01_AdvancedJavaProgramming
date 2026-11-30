@@ -60,7 +60,7 @@ public class Factory extends Component implements Canvas, Observable {
 
 	/**
 	 * The notifier used to reach the observers. Defaults to an in-process
-	 * {@link LocalFactoryModelChangedNotifier} - created lazily so a model freshly
+	 * {@link LocalFactoryModelChangedNotifier}, created lazily so a model freshly
 	 * deserialized (where {@code notifier} is transient and thus null) still
 	 * notifies locally, unless a notifier is installed with
 	 * {@link #setNotifier(FactoryModelChangedNotifier)}.
